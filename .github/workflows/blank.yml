@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD 4.11 Fut!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Noto+Sans+Bengali:wght@400;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ff6b81;
+            --soft-bg: #fffafa;
+            --accent: #70a1ff;
+        }
+
+        body { 
+            margin: 0; padding: 0; overflow: hidden; 
+            font-family: 'Poppins', 'Noto Sans Bengali', sans-serif;
+            background: var(--soft-bg); height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .stage { display: none; flex-direction: column; align-items: center; text-align: center; width: 100%; z-index: 10; padding: 20px; }
+        .active { display: flex; animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Balloons --- */
+        .balloon {
+            width: 70px; height: 90px; border-radius: 50%; position: absolute; bottom: -100px;
+            animation: floatUp 5s linear infinite; cursor: pointer; transition: transform 0.2s;
+        }
+        .balloon::after { content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); border-top: 10px solid inherit; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+        @keyframes floatUp { to { bottom: 110vh; } }
+
+        /* --- Cake Section --- */
+        .cake-container { font-size: 5rem; margin: 20px; cursor: pointer; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* --- Puzzle Grid --- */
+        .grid { display: grid; grid-template-columns: repeat(3, 70px); gap: 15px; margin-top: 20px; }
+        .box { width: 70px; height: 70px; background: #fff; border: 2px solid var(--pink); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* --- Final Mailbox & Letter --- */
+        .mailbox { width: 140px; height: 100px; background: var(--pink); border-radius: 50px 50px 5px 5px; position: relative; cursor: pointer; box-shadow: 0 10px 20px rgba(255, 107, 129, 0.3); }
+        .flag { position: absolute; right: 20px; top: 10px; width: 10px; height: 40px; background: #d63031; transform-origin: bottom; transition: 0.6s; transform: rotate(90deg); }
+        .opened .flag { transform: rotate(0deg); }
+
+        .letter {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            width: 85%; max-width: 360px; background: white; padding: 30px; border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15); transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100; text-align: left; opacity: 0; pointer-events: none;
+        }
+        .opened .letter { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+
+        .btn { background: var(--pink); color: white; border: none; padding: 12px 25px; border-radius: 50px; font-weight: 600; cursor: pointer; margin-top: 15px; width: 80%; }
+        h1 { font-family: 'Dancing Script', cursive; color: var(--pink); margin-bottom: 5px; }
+        .bengali { font-family: 'Noto Sans Bengali'; line-height: 1.7; font-size: 1rem; color: #444; }
+    </style>
+</head>
+<body>
+
+    <!-- STAGE 1: GREETING -->
+    <div class="stage active" id="s1">
+        <h1>Happy Birthday Senjuti (Pagli)</h1>
+        <p style="font-size: 0.9rem; color: #888;">Pop 3 balloons to enter the party!</p>
+        <div id="sky"></div>
+    </div>
+
+    <!-- STAGE 2: CAKE CUT -->
+    <div class="stage" id="s2">
+        <h1>Time to cut the cake!</h1>
+        <div class="cake-container" onclick="cutCake()">🎂</div>
+        <p style="color: #666;">Tap the cake to slice it</p>
+    </div>
+
+    <!-- STAGE 3: THE QUESTIONS -->
+    <div class="stage" id="s3">
+        <h2 style="font-family:'Noto Sans Bengali';">Identity Check</h2>
+        <p id="q-txt" class="bengali" style="font-size: 1.2rem; margin: 20px 0;">তুমি কি রোহিঙ্গা?</p>
+        <button class="btn" onclick="verify()">১. হ্যাঁ</button>
+        <button class="btn" onclick="verify()">২. অবশ্যই</button>
+    </div>
+
+    <!-- STAGE 4: THE PUZZLE -->
+    <div class="stage" id="s4">
+        <h1>Find the Mailbox Key</h1>
+        <p style="font-size: 0.8rem; margin-bottom: 10px;">It's hidden in one of these boxes...</p>
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <!-- STAGE 5: THE MAILBOX -->
+    <div class="stage" id="s5">
+        <h1>Key Found!</h1>
+        <div class="mailbox" id="mailbox" onclick="openMail()">
+            <div class="flag"></div>
+            <p style="color:white; font-size:0.7rem; padding-top:60px; font-weight:bold;">OPEN MAIL</p>
+        </div>
+        
+        <div class="letter">
+            <div style="border-bottom: 2px solid #fff5f7; padding-bottom: 10px; margin-bottom: 15px;">
+                <span style="color:var(--pink); font-weight:bold; font-size: 0.8rem;">FROM: YOUR FAVOURITE PERSON</span>
+            </div>
+            <p class="bengali">
+                happy birthday 4.11 fut.দোয়া করব সারা জীবন যাতে হাসি খুশি থাকো।  কেউ না জানুক আমি ছাড়া যে তোমার মাথা তার ছেরা। উত্তরপ্রদেশের রোহিঙ্গা। আধা পাগল।  ssc te jate গোল্ডেন পাও দোয়া করি সব সময়। তুমি আজকের এই দিনে পয়দা না হলে তোমার মতো আধা পাগল ৪ ফুট ১১ ইঞ্চির একটা রোহিঙ্গা পাইতাম না। আঙ্কেল আন্টিকে ধন্যবাদ যে তোমাকে এই পৃথিবীতে আজকের এই দিনে আনছে। আল্লাহকে অসংখ্য  ধন্যবাদ যাতে তোমাকে বন্ধু হিসেবে পাইছি। তুমি ও আমার থেকে অনেক দূরে তার কারণে কোন উপহার দিতে পারতেছি না।  sorry 🥺
+
+
+                <br><br>
+                <b style="color:var(--pink); background: #fff0f3; padding: 2px 5px; border-radius: 4px;">তুমি যে আমার পছন্দের মানুষ সেটা সবার কাছে অজানায় থাকুক। 👀 আল্লাহ ভাগ্যে কি রাখছে  জানিনা তোমাকে আমার করে পাবো কি পাব না সেটা ও জানিনা . তোমার প্রতি ভালোবাসা সব সময় থাকবে।</b>
+            </p>
+            <button class="btn" style="width: 100%;" onclick="location.reload()">Back to Start</button>
+        </div>
+    </div>
+
+    <script>
+        let pops = 0;
+        let qStep = 1;
+
+        // Balloon Setup
+        const sky = document.getElementById('sky');
+        const colors = ['#ff6b81', '#70a1ff', '#eccc68', '#ff4757', '#2ed573'];
+        for(let i=0; i<18; i++) {
+            const b = document.createElement('div');
+            b.className = 'balloon';
+            b.style.left = Math.random() * 90 + 'vw';
+            b.style.background = colors[Math.floor(Math.random()*colors.length)];
+            b.style.animationDelay = Math.random() * 5 + 's';
+            b.onclick = () => {
+                b.style.transform = 'scale(2)';
+                b.style.opacity = '0';
+                pops++;
+                if(pops === 3) nextStage(1);
+            };
+            sky.appendChild(b);
+        }
+
+        function nextStage(current) {
+            document.getElementById('s' + current).classList.remove('active');
+            document.getElementById('s' + (current + 1)).classList.add('active');
+        }
+
+        // Stage 2
+        function cutCake() {
+            document.querySelector('.cake-container').innerText = '🍰';
+            setTimeout(() => nextStage(2), 1000);
+        }
+
+        // Stage 3
+        function verify() {
+            if(qStep === 1) {
+                document.getElementById('q-txt').innerText = "তোমার কি মাথার তার ছিরা?";
+                qStep++;
+            } else {
+                setupGrid();
+                nextStage(3);
+            }
+        }
+
+        // Stage 4
+        function setupGrid() {
+            const grid = document.getElementById('grid');
+            const keyIdx = Math.floor(Math.random() * 9);
+            for(let i=0; i<9; i++) {
+                const box = document.createElement('div');
+                box.className = 'box';
+                box.innerText = '🎁';
+                box.onclick = () => {
+                    if(i === keyIdx) {
+                        box.innerText = '🔑';
+                        box.style.borderColor = '#2ed573';
+                        setTimeout(() => nextStage(4), 1000);
+                    } else {
+                        box.innerText = '💨';
+                        box.style.opacity = '0.4';
+                    }
+                };
+                grid.appendChild(box);
+            }
+        }
+
+        // Stage 5
+        function openMail() {
+            document.getElementById('s5').classList.add('opened');
+        }
+    </script>
+</body>
+</html>
