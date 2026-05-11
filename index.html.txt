@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Journey | Happy Birthday</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;800&family=Playfair+Display:italic,wght@700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --accent: #9d7cff;
+            --accent-glow: rgba(157, 124, 255, 0.3);
+            --text-main: #ffffff;
+            --text-dim: #a1a1aa;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Background Elements --- */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0a0a0c 100%);
+        }
+
+        .gradient-sphere {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: var(--accent);
+            filter: blur(150px);
+            opacity: 0.15;
+            border-radius: 50%;
+            z-index: -1;
+            animation: float 20s infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translate(-20%, -20%); }
+            100% { transform: translate(20%, 20%); }
+        }
+
+        /* --- Glass Container --- */
+        .main-container {
+            width: 90%;
+            max-width: 500px;
+            height: 600px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .step {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            right: 40px;
+            bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .step.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        /* --- Typography --- */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        p {
+            color: var(--text-dim);
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: 800;
+        }
+
+        /* --- Components --- */
+        .btn {
+            background: var(--text-main);
+            color: var(--bg);
+            border: none;
+            padding: 16px 32px;
+            border-radius: 100px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .heart-icon {
+            color: #ff4d4d;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* --- Custom Interactive Elements --- */
+        .envelope {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope:hover {
+            transform: rotate(-5deg) scale(1.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container">
+        <div class="gradient-sphere" style="top: 10%; left: 10%;"></div>
+        <div class="gradient-sphere" style="bottom: 10%; right: 10%; background: #4d94ff;"></div>
+    </div>
+
+    <div class="main-container">
+        <!-- Step 1: Landing -->
+        <div class="step active" id="step-1">
+            <div class="envelope"><i data-lucide="mail-open"></i></div>
+            <h1>A digital parcel, <br>just for <span class="highlight">you</span>.</h1>
+            <p>I built this little corner of the internet to celebrate someone who makes the real world better.</p>
+            <button class="btn" onclick="nextStep(2)">
+                Open it
+                <i data-lucide="arrow-right" size="18"></i>
+            </button>
+        </div>
+
+        <!-- Step 2: The Why -->
+        <div class="step" id="step-2">
+            <i data-lucide="sparkles" size="48" style="color: var(--accent); margin-bottom: 20px;"></i>
+            <h1>2025 looks better with you.</h1>
+            <p>In a world of constant noise, you're the melody I always want to hear. Today isn't just a date; it's a milestone of you being <i>you</i>.</p>
+            <button class="btn" onclick="nextStep(3)">
+                Continue
+                <i data-lucide="arrow-right" size="18"></i>
+            </button>
+        </div>
+
+        <!-- Step 3: Interactive Message -->
+        <div class="step" id="step-3">
+            <i data-lucide="heart" class="heart-icon" size="48" style="margin-bottom: 20px;"></i>
+            <h1>Happy Birthday!</h1>
+            <p>May your year be as aesthetic as this UI and as bright as your smile. You deserve every ounce of happiness today and every day after.</p>
+            <div style="margin-top: 20px; font-style: italic; color: var(--accent);">
+                "The best is yet to come."
+            </div>
+            <button class="btn" onclick="celebrate()">
+                Celebrate!
+                <i data-lucide="party-popper" size="18"></i>
+            </button>
+        </div>
+
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        let currentStep = 1;
+        const totalSteps = 3;
+
+        function nextStep(step) {
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep = step;
+            
+            setTimeout(() => {
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+                const progress = (currentStep / totalSteps) * 100;
+                document.getElementById('progress').style.width = `${progress}%`;
+            }, 400);
+        }
+
+        function celebrate() {
+            // Add a little extra flair
+            for (let i = 0; i < 50; i++) {
+                createConfetti();
+            }
+            const btn = document.querySelector('#step-3 .btn');
+            btn.innerHTML = 'Sending Love... <i data-lucide="heart" size="18"></i>';
+            lucide.createIcons();
+            
+            // Trigger haptic-like shake
+            document.querySelector('.main-container').style.animation = 'shake 0.5s ease';
+        }
+
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.top = '-10px';
+            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 70%)`;
+            confetti.style.transform = `scale(${Math.random()})`;
+            
+            document.body.appendChild(confetti);
+
+            const animation = confetti.animate([
+                { transform: `translate3d(0, 0, 0) rotate(0deg)`, opacity: 1 },
+                { transform: `translate3d(${(Math.random() - 0.5) * 200}px, 100vh, 0) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+            ], {
+                duration: Math.random() * 3000 + 2000,
+                easing: 'cubic-bezier(0, .9, .57, 1)'
+            });
+
+            animation.onfinish = () => confetti.remove();
+        }
+    </script>
+
+    <style>
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</body>
+</html>
